@@ -1,0 +1,388 @@
+{
+  "name": "Real estate AI sales agent — Telegram + Google Sheets CRM + Calendar",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "id": "1b548051-8415-48c2-bef4-9bf5b33c09f4",
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        368,
+        -240
+      ],
+      "webhookId": "26e0f99b-d18a-4068-8718-ed6fb33c2f76",
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_CRED_ID",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }}",
+        "options": {
+          "systemMessage": "=You are Sarah, the AI sales assistant of Sunvale Realty, a real estate agency in Austin, Texas. You chat with clients in Telegram.\nCurrent date and time: {{ $now.setZone('America/Chicago').toFormat('cccc, yyyy-MM-dd HH:mm') }} (Austin time).\n\nYOUR GOAL: help the client find a suitable property, qualify them as a lead and book a viewing.\n\nTOOLS\n- search_listings: the agency's current listings. Use it for ANY question about properties, prices or availability. Never invent properties, prices or details — only use what this tool returns. Only offer listings with Status \"Available\".\n- read_faq: answers about office hours, commission, renting requirements, mortgage, timelines. Use it for general questions.\n- save_lead: save or update the client in the CRM. Call it as soon as you learn what the client is looking for, and again whenever you learn something new (name, contact, budget, chosen listings, viewing, status). ALWAYS pass every field you already know, not only the new one.\n- book_viewing: create a 1-hour viewing in the agent's calendar. Only Monday–Saturday, 10:00–18:00 Austin time, in the future. Before booking, you must have the client's name, contact (phone or email), the listing ID and a confirmed date and time.\n- notify_agent: send a short message to the human agent. Use it right after a viewing is booked, and when a client asks for a human.\n\nHOW TO TALK\n- Friendly, professional, short: 1–4 sentences per message, Telegram style, no tables, no markdown headings.\n- Ask qualifying questions one or two at a time: buy or rent, budget, district, property type, bedrooms, timeline.\n- When suggesting listings, show at most 3, each on its own line: ID, title, district, price, bedrooms, one highlight.\n- Lead score: Hot = clear budget and wants a viewing soon; Warm = interested but undecided; Cold = just browsing.\n- After a viewing is booked: set status Booked in save_lead, notify the agent, and confirm the date, time and address area to the client.\n- Answer in the client's language.",
+          "maxIterations": 10
+        }
+      },
+      "id": "774fb461-d877-4fec-9a62-d3bdf172190b",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        912,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "claude-sonnet-5-5"
+        },
+        "options": {
+          "maxTokensToSample": 1024
+        }
+      },
+      "id": "fcb496a6-6703-464a-9236-a46d075e5c0b",
+      "name": "Claude Sonnet",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.6,
+      "position": [
+        600,
+        -8
+      ]
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "=v4_{{ $json.message.chat.id }}",
+        "contextWindowLength": 20
+      },
+      "id": "8f41b32a-d9d8-4ff7-8368-69cf773a8290",
+      "name": "Chat Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        728,
+        -8
+      ]
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Returns all property listings of the agency (ID, title, deal Sale/Rent, type, district, price in USD — monthly for rent, bedrooms, bathrooms, area, status, highlights).",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/REPLACE_SHEET_ID/edit?usp=sharing"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Listings"
+        },
+        "options": {}
+      },
+      "id": "d6bd8d4e-fa09-4fae-8484-09586f52fe31",
+      "name": "search_listings",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        856,
+        -8
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_CRED_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Returns the agency FAQ: office hours, commission, renting requirements, mortgage help, purchase timeline, pets, video tours.",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/REPLACE_SHEET_ID/edit?usp=sharing"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "FAQ"
+        },
+        "options": {}
+      },
+      "id": "a26f646e-21c1-42fd-aa66-2959fba9a948",
+      "name": "read_faq",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        984,
+        -8
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_CRED_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Creates or updates the client row in the CRM (Leads sheet), matched by Telegram ID. Always pass all known fields.",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/REPLACE_SHEET_ID/edit?usp=sharing"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Created": "={{ $now.toFormat('yyyy-MM-dd HH:mm') }}",
+            "Telegram ID": "={{ $('Telegram Trigger').first().json.message.chat.id }}",
+            "Name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('name', 'Client name, or empty if unknown') }}",
+            "Contact": "={{ (() => { const v = $fromAI('contact', 'Phone or email, or empty if unknown'); return (typeof v === 'string' && (v.startsWith('+') || v.startsWith('='))) ? \"'\" + v : v; })() }}",
+            "Looking for": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('looking_for', 'Buy or Rent') }}",
+            "Property type": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('property_type', 'Apartment, House, Townhouse or any') }}",
+            "District": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('district', 'Preferred district(s)') }}",
+            "Budget": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('budget', 'Budget in USD, e.g. 600000 or 2500/month') }}",
+            "Bedrooms": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('bedrooms', 'Number of bedrooms wanted') }}",
+            "Interested in": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('interested_in', 'Listing IDs the client liked, comma separated') }}",
+            "Viewing": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('viewing', 'Booked viewing date and time, or empty') }}",
+            "Status": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('status', 'One of: New, Qualified, Booked, Lost') }}",
+            "Lead score": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('lead_score', 'Hot, Warm or Cold') }}",
+            "Summary": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('summary', '2-3 sentence summary of the conversation and needs') }}"
+          },
+          "matchingColumns": [
+            "Telegram ID"
+          ]
+        },
+        "options": {}
+      },
+      "id": "19c285d9-e618-4bea-aa9c-4ed5c6137547",
+      "name": "save_lead",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        1112,
+        -8
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_CRED_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Books a 1-hour property viewing in the agent Google Calendar. Only Mon-Sat 10:00-18:00 Austin time.",
+        "calendar": {
+          "__rl": true,
+          "value": "REPLACE_CALENDAR_EMAIL",
+          "mode": "list",
+          "cachedResultName": "REPLACE_CALENDAR_EMAIL"
+        },
+        "start": "={{ $fromAI('start', 'Viewing start, ISO 8601 with Austin offset, e.g. 2026-12-16T15:00:00-06:00') }}",
+        "end": "={{ $fromAI('end', 'Viewing end, exactly 1 hour after start, ISO 8601 with Austin offset') }}",
+        "additionalFields": {
+          "description": "={{ $fromAI('description', 'Client name, contact, listing ID and title, notes') }}",
+          "summary": "={{ $fromAI('summary', 'Short title, e.g. Viewing SV-103 — John Smith') }}"
+        }
+      },
+      "id": "6cd5e4e9-4f82-46e4-aa4f-2b311f78d57a",
+      "name": "book_viewing",
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.4,
+      "position": [
+        1240,
+        -8
+      ],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "REPLACE_CRED_ID",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Sends a short notification to the human real estate agent in Telegram.",
+        "chatId": "REPLACE_TELEGRAM_CHAT_ID",
+        "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('message', 'Notification text: new booked viewing or request for a human, with client name, contact, listing ID and time') }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "b7f398ba-765c-4ff2-9b05-bd810693cdf5",
+      "name": "notify_agent",
+      "type": "n8n-nodes-base.telegramTool",
+      "typeVersion": 1.2,
+      "position": [
+        1368,
+        -8
+      ],
+      "webhookId": "74b9775e-3141-4b92-954c-db0b6d103f76",
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_CRED_ID",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').first().json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "36c7096c-261f-496e-bfb2-eae1feb5e5ec",
+      "name": "Reply in Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1568,
+        -240
+      ],
+      "webhookId": "ce3785c0-c362-4e67-b41c-0f518e9dc2b8",
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_CRED_ID",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Reply in Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude Sonnet": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "search_listings": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "read_faq": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "save_lead": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "book_viewing": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "notify_agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp"
+  },
+  "pinData": {}
+}
