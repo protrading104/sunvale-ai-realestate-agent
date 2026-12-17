@@ -5,6 +5,8 @@ Two connected builds for a fictional real-estate agency, **Sunvale Realty**:
 1. **🤖 AI Sales Agent** — a Telegram bot (n8n + Claude) that qualifies leads and books viewings.
 2. **📊 CRM Dashboard** — an interactive front-end that visualizes the lead pipeline the agent produces.
 
+> 💼 **Available for hire — [see my services on Fiverr →](https://www.fiverr.com/protrading104)**
+
 ---
 
 # 🤖 AI Sales Agent (Telegram)
@@ -75,3 +77,4 @@ Opens the real, running dashboard — sorting, filters and charts all work. Buil
 
 ---
 _Portfolio demo. "Sunvale Realty" is fictional; all data is sample data._
+_Need an AI agent or dashboard like this? → [My Fiverr profile](https://www.fiverr.com/protrading104)_
