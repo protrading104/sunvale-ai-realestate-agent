@@ -1,17 +1,24 @@
 # Sunvale Realty — AI Sales Agent + CRM Dashboard
 
-An AI sales assistant for a real estate agency, built as an **n8n** workflow with a **Claude** agent. Clients chat with the bot on **Telegram**; it answers property questions from a Google Sheets catalog, qualifies the lead, saves it to a CRM, and books viewings in Google Calendar. A companion dashboard visualizes the resulting lead pipeline.
+Two connected builds for a fictional real-estate agency, **Sunvale Realty**:
 
-## What it does
+1. **🤖 AI Sales Agent** — a Telegram bot (n8n + Claude) that qualifies leads and books viewings.
+2. **📊 CRM Dashboard** — an interactive front-end that visualizes the lead pipeline the agent produces.
 
-- 💬 **Conversational agent on Telegram** — answers questions about listings, prices and availability (never invents data — reads only from the catalog).
+---
+
+# 🤖 AI Sales Agent (Telegram)
+
+An AI sales assistant built as an **n8n** workflow with a **Claude** agent. Clients chat with the bot on **Telegram**; it answers property questions from a Google Sheets catalog, qualifies the lead, saves it to a CRM, and books viewings in Google Calendar.
+
+### What it does
+- 💬 **Conversational agent on Telegram** — answers questions about listings, prices and availability (reads only from the catalog, never invents data).
 - 🧠 **Lead qualification** — scores each client **Hot / Warm / Cold** and records what they're looking for.
 - 🗂️ **CRM sync** — creates/updates the client row in a Google Sheets CRM (matched by Telegram ID).
-- 📅 **Viewing booking** — books a 1-hour viewing in the agent's Google Calendar (Mon–Sat, 10:00–18:00, future only).
+- 📅 **Viewing booking** — books a 1-hour viewing in Google Calendar (Mon–Sat, 10:00–18:00, future only).
 - 🔔 **Agent hand-off** — notifies the human agent on Telegram when a viewing is booked or a human is requested.
-- 📊 **CRM dashboard** — a standalone front-end showing leads, sources, conversion and response time.
 
-## Architecture
+### Architecture
 
 ```
 Telegram message
@@ -28,40 +35,43 @@ Telegram message
 
 The agent is tool-calling: Claude decides which tool to use per message and keeps a 20-message memory window per chat.
 
-## Stack
+### The workflow in n8n
 
-- **n8n** (workflow automation / agent orchestration)
-- **Claude Sonnet** via LangChain agent node (tool-calling + memory)
-- **Telegram** (trigger + replies + agent notifications)
-- **Google Sheets** (listings catalog, FAQ, CRM)
-- **Google Calendar** (viewing bookings)
-- **HTML / CSS / Chart.js** (dashboard)
+![AI sales agent workflow](screenshots/agent-workflow.png)
 
-## Demo
-
-| | |
-|---|---|
-| ![CRM dashboard](screenshots/01-dashboard-overview.png) | ![Lead pipeline](screenshots/02-leads-table.png) |
-
-🖥️ **Dashboard:** open [`dashboard/sunvale-dashboard.html`](dashboard/sunvale-dashboard.html) in a browser (self-contained, no build step).
-
-### ▶️ Video walkthrough
+### ▶️ Demo
 
 https://github.com/user-attachments/assets/2d2a8de2-729d-4f6d-936a-ad43038b6166
 
-_(Full-length file: [media/demo.mp4](media/demo.mp4).)_
+### Stack
+**n8n** · **Claude Sonnet** (LangChain agent node) · **Telegram** · **Google Sheets** · **Google Calendar**
 
-## Run the workflow
-
+### Run the workflow
 1. In n8n: **Workflows → Import from File** → [`workflow/real-estate-ai-sales-agent.json`](workflow/real-estate-ai-sales-agent.json).
 2. Connect your own credentials (Telegram, Google Sheets, Google Calendar, Anthropic).
-3. Replace the placeholders:
-   - `REPLACE_SHEET_ID` → your Google Sheet ID (tabs: `Listings`, `FAQ`, `Leads`)
-   - `REPLACE_CALENDAR_EMAIL` → your Google Calendar ID
-   - `REPLACE_TELEGRAM_CHAT_ID` → the human agent's Telegram chat ID
+3. Replace the placeholders: `REPLACE_SHEET_ID` (tabs `Listings`, `FAQ`, `Leads`), `REPLACE_CALENDAR_EMAIL`, `REPLACE_TELEGRAM_CHAT_ID`.
 4. Activate — the Telegram trigger goes live.
 
 > The exported JSON is **sanitized**: all real IDs, chat IDs, calendar address and credentials are replaced with placeholders.
+
+---
+
+# 📊 CRM Dashboard
+
+A standalone, interactive front-end that visualizes the leads the agent captures — total leads, viewings booked, response time, conversion, lead sources, and a sortable / filterable pipeline (Hot / Warm / Cold).
+
+### 🔴 Live interactive demo
+**→ https://protrading104.github.io/sunvale-ai-realestate-agent/dashboard/sunvale-dashboard.html**
+
+Opens the real, running dashboard — sorting, filters and charts all work. Built as a single self-contained file, no build step.
+
+| ![CRM dashboard](screenshots/01-dashboard-overview.png) | ![Lead pipeline](screenshots/02-leads-table.png) |
+|---|---|
+
+▶️ **Recorded walkthrough:** [`media/demo.mp4`](media/demo.mp4)
+
+### Stack
+**HTML / CSS / JavaScript** · **Chart.js** (single file, no build step)
 
 ---
 _Portfolio demo. "Sunvale Realty" is fictional; all data is sample data._
