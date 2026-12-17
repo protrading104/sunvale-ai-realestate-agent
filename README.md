@@ -47,9 +47,9 @@ The agent is tool-calling: Claude decides which tool to use per message and keep
 
 ### ▶️ Video walkthrough
 
-[![▶ Watch the demo](screenshots/video-poster.png)](media/demo.mp4)
+https://github.com/user-attachments/assets/2d2a8de2-729d-4f6d-936a-ad43038b6166
 
-**▶️ Click the image above to play the demo.**
+_(Full-length file: [media/demo.mp4](media/demo.mp4).)_
 
 ## Run the workflow
 
