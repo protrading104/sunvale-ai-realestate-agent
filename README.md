@@ -43,8 +43,13 @@ The agent is tool-calling: Claude decides which tool to use per message and keep
 |---|---|
 | ![CRM dashboard](screenshots/01-dashboard-overview.png) | ![Lead pipeline](screenshots/02-leads-table.png) |
 
-▶️ **Video walkthrough:** [`media/demo.mp4`](media/demo.mp4)
 🖥️ **Dashboard:** open [`dashboard/sunvale-dashboard.html`](dashboard/sunvale-dashboard.html) in a browser (self-contained, no build step).
+
+### ▶️ Video walkthrough
+
+<video src="https://github.com/protrading104/sunvale-ai-realestate-agent/raw/main/media/demo.mp4" controls muted width="100%"></video>
+
+_(If the player doesn't load, [open the video here](media/demo.mp4).)_
 
 ## Run the workflow
 
