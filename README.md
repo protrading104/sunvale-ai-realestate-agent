@@ -47,9 +47,9 @@ The agent is tool-calling: Claude decides which tool to use per message and keep
 
 ### ▶️ Video walkthrough
 
-<video src="https://github.com/protrading104/sunvale-ai-realestate-agent/raw/main/media/demo.mp4" controls muted width="100%"></video>
+[![▶ Watch the demo](screenshots/video-poster.png)](media/demo.mp4)
 
-_(If the player doesn't load, [open the video here](media/demo.mp4).)_
+**▶️ Click the image above to play the demo.**
 
 ## Run the workflow
 
